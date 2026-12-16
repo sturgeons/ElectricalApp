@@ -30,6 +30,57 @@ namespace ElectricalApp
         private static readonly Dictionary<int, char> ValueToSymbol = SymbolToValue.ToDictionary(kv => kv.Value, kv => kv.Key);
 
         /// <summary>
+        /// 当日条码前 11 位：顶棚/工厂 7 位 + 产品代号 + 年份位 + 年积日（36 进制 2 位）。不含流水与校验位。
+        /// </summary>
+        public static string BuildDailyPrefix(string fixed7Digits, string productCode, int year, int dayOfYear)
+        {
+            if (fixed7Digits.Length != 7)
+                throw new ArgumentException("1-7位固定字符必须是7位");
+            if (productCode.Length != 1)
+                throw new ArgumentException("8位固定字符必须是1位");
+            if (dayOfYear < 1 || dayOfYear > 365)
+                throw new ArgumentException("年积日必须在1-365之间");
+
+            char[] prefix = new char[11];
+            for (int i = 0; i < 7; i++)
+                prefix[i] = char.ToUpper(fixed7Digits[i]);
+
+            prefix[7] = char.ToUpper(productCode[0]);
+
+            int yearDigit = year - 2025;
+            if (yearDigit < 1 || yearDigit > 9)
+                throw new ArgumentException("年份超出范围（26-34）");
+            prefix[8] = yearDigit.ToString()[0];
+
+            string day36 = ConvertTo36Base(dayOfYear).PadLeft(2, '0');
+            prefix[9] = char.ToUpper(day36[0]);
+            prefix[10] = char.ToUpper(day36[1]);
+            return new string(prefix);
+        }
+
+        /// <summary>
+        /// 从 15 位条码的第 12–14 位解析当日流水（36 进制）。
+        /// </summary>
+        public static bool TryParseDailySerial(string barcode, out int dailySerial)
+        {
+            dailySerial = 0;
+            if (string.IsNullOrEmpty(barcode) || barcode.Length < 14)
+                return false;
+
+            int value = 0;
+            for (int i = 11; i <= 13; i++)
+            {
+                char c = char.ToUpper(barcode[i]);
+                if (!SymbolToValue.TryGetValue(c, out int digit) || digit > 35)
+                    return false;
+                value = value * 36 + digit;
+            }
+
+            dailySerial = value;
+            return true;
+        }
+
+        /// <summary>
         /// 生成符合规则的15位条形码
         /// </summary>
         /// <param name="fixed7Digits">1-7位固定字符</param>
@@ -39,36 +90,15 @@ namespace ElectricalApp
         /// <returns>15位条形码</returns>
         public static string GenerateBarcode(string fixed7Digits, string productCode, int year, int dayOfYear, int dailySerial)
         {
-            // 校验入参合法性
-            if (fixed7Digits.Length != 7)
-                throw new ArgumentException("1-7位固定字符必须是7位");
-            if (productCode.Length != 1)
-                throw new ArgumentException("8位固定字符必须是1位");
-            if (dayOfYear < 1 || dayOfYear > 365)
-                throw new ArgumentException("年积日必须在1-365之间");
             if (dailySerial < 0)
                 throw new ArgumentException("流水码不能为负数");
 
+            string prefix = BuildDailyPrefix(fixed7Digits, productCode, year, dayOfYear);
+
             // 步骤1：组装前14位
             char[] barcodeParts = new char[14];
-
-            // 1-7位：固定值（转大写，保证统一）
-            for (int i = 0; i < 7; i++)
-                barcodeParts[i] = char.ToUpper(fixed7Digits[i]);
-
-            // 第8位：固定为D
-            barcodeParts[7] = char.ToUpper(productCode[0]);
-
-            // 第9位：年份转换（26年=1、27年=2...）
-            int yearDigit = year - 2025;
-            if (yearDigit < 1 || yearDigit > 9) // 假设年份范围26-34（对应1-9），可扩展
-                throw new ArgumentException("年份超出范围（26-34）");
-            barcodeParts[8] = yearDigit.ToString()[0];
-
-            // 第10-11位：年积日转36进制（补前导0，确保2位）
-            string day36 = ConvertTo36Base(dayOfYear).PadLeft(2, '0');
-            barcodeParts[9] = char.ToUpper(day36[0]);
-            barcodeParts[10] = char.ToUpper(day36[1]);
+            for (int i = 0; i < prefix.Length; i++)
+                barcodeParts[i] = prefix[i];
 
             // 第12-14位：流水码转36进制（补前导0，确保3位）
             string serial36 = ConvertTo36Base(dailySerial).PadLeft(3, '0');

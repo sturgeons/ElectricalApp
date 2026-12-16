@@ -268,6 +268,68 @@ namespace ElectricalApp
             b.FlatAppearance.MouseDownBackColor = Color.FromArgb(8, 47, 58);
         }
 
+        /// <summary>
+        /// 底栏：左侧翻页与顶栏同色，右侧日志用浅底大字，避免青底上的小字看不清。
+        /// </summary>
+        public static void StyleFooter(
+            Panel footer,
+            TableLayoutPanel split,
+            Panel pageHost,
+            Button prev,
+            Label pageInfo,
+            Button next,
+            TextBox log)
+        {
+            var rail = Color.FromArgb(0, 139, 139);
+            var ink = Color.FromArgb(15, 23, 42);
+            var paper = Color.FromArgb(255, 252, 245);
+
+            if (footer.Parent is TableLayoutPanel grid)
+            {
+                int row = grid.GetRow(footer);
+                if (row >= 0 && row < grid.RowStyles.Count)
+                    grid.RowStyles[row] = new RowStyle(SizeType.Absolute, 92F);
+            }
+
+            footer.BackColor = rail;
+            footer.Padding = new Padding(8, 8, 10, 8);
+            split.BackColor = rail;
+            if (split.ColumnStyles.Count > 0)
+                split.ColumnStyles[0] = new ColumnStyle(SizeType.Absolute, 760F);
+
+            pageHost.BackColor = rail;
+
+            void pageButton(Button b)
+            {
+                b.FlatStyle = FlatStyle.Flat;
+                b.FlatAppearance.BorderSize = 0;
+                b.BackColor = Color.White;
+                b.ForeColor = rail;
+                b.Font = new Font("Microsoft YaHei UI", 14F, FontStyle.Bold);
+                b.Size = new Size(128, 44);
+                b.Cursor = Cursors.Hand;
+                b.FlatAppearance.MouseOverBackColor = Color.FromArgb(224, 242, 254);
+                b.FlatAppearance.MouseDownBackColor = Color.FromArgb(186, 230, 253);
+            }
+
+            pageButton(prev);
+            pageButton(next);
+
+            pageInfo.ForeColor = Color.White;
+            pageInfo.BackColor = rail;
+            pageInfo.Font = new Font("Microsoft YaHei UI", 14F, FontStyle.Bold);
+            pageInfo.AutoSize = true;
+            pageInfo.MinimumSize = new Size(280, 44);
+            pageInfo.TextAlign = ContentAlignment.MiddleLeft;
+
+            log.Font = new Font("Microsoft YaHei UI", 16F, FontStyle.Regular);
+            log.BackColor = paper;
+            log.ForeColor = ink;
+            log.BorderStyle = BorderStyle.None;
+            log.Margin = new Padding(12, 4, 4, 4);
+            log.WordWrap = true;
+        }
+
         /// <summary>线框次要按钮</summary>
         public static void StyleSecondaryButton(Button b)
         {

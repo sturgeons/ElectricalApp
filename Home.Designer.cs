@@ -192,7 +192,7 @@ namespace ElectricalApp
             tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 615F));
             tlpMain.RowStyles.Add(new RowStyle(SizeType.Percent, 0F));
             tlpMain.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
+            tlpMain.RowStyles.Add(new RowStyle(SizeType.Absolute, 92F));
             tlpMain.Size = new Size(2309, 1055);
             tlpMain.TabIndex = 0;
             // 
@@ -1179,7 +1179,7 @@ namespace ElectricalApp
             panel2.Dock = DockStyle.Fill;
             panel2.Location = new Point(3, 698);
             panel2.Name = "panel2";
-            panel2.Size = new Size(2303, 298);
+            panel2.Size = new Size(2303, 262);
             panel2.TabIndex = 3;
             // 
             // dgvData
@@ -1189,23 +1189,23 @@ namespace ElectricalApp
             dgvData.Location = new Point(0, 0);
             dgvData.Name = "dgvData";
             dgvData.RowHeadersWidth = 51;
-            dgvData.Size = new Size(2303, 298);
+            dgvData.Size = new Size(2303, 262);
             dgvData.TabIndex = 0;
             // 
             // panel9
             // 
             panel9.Controls.Add(tlpFooterSplit);
             panel9.Dock = DockStyle.Fill;
-            panel9.Location = new Point(3, 1002);
+            panel9.Location = new Point(3, 966);
             panel9.Name = "panel9";
             panel9.Padding = new Padding(0, 2, 0, 2);
-            panel9.Size = new Size(2303, 50);
+            panel9.Size = new Size(2303, 86);
             panel9.TabIndex = 4;
             // 
             // tlpFooterSplit
             // 
             tlpFooterSplit.ColumnCount = 2;
-            tlpFooterSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 520F));
+            tlpFooterSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 760F));
             tlpFooterSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tlpFooterSplit.Controls.Add(panelPaginationHost, 0, 0);
             tlpFooterSplit.Controls.Add(txtFooterLog, 1, 0);
@@ -1214,7 +1214,7 @@ namespace ElectricalApp
             tlpFooterSplit.Name = "tlpFooterSplit";
             tlpFooterSplit.RowCount = 1;
             tlpFooterSplit.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tlpFooterSplit.Size = new Size(2303, 46);
+            tlpFooterSplit.Size = new Size(2303, 82);
             tlpFooterSplit.TabIndex = 0;
             // 
             // panelPaginationHost
@@ -1224,7 +1224,7 @@ namespace ElectricalApp
             panelPaginationHost.Location = new Point(0, 0);
             panelPaginationHost.Margin = new Padding(0);
             panelPaginationHost.Name = "panelPaginationHost";
-            panelPaginationHost.Size = new Size(520, 46);
+            panelPaginationHost.Size = new Size(760, 82);
             panelPaginationHost.TabIndex = 2;
             // 
             // flowPaginationLeft
@@ -1280,18 +1280,18 @@ namespace ElectricalApp
             // 
             // txtFooterLog
             // 
-            txtFooterLog.BackColor = Color.FromArgb(255, 242, 242);
-            txtFooterLog.BorderStyle = BorderStyle.FixedSingle;
+            txtFooterLog.BackColor = Color.FromArgb(255, 252, 245);
+            txtFooterLog.BorderStyle = BorderStyle.None;
             txtFooterLog.Dock = DockStyle.Fill;
-            txtFooterLog.Font = new Font("Microsoft YaHei UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point);
-            txtFooterLog.ForeColor = Color.FromArgb(139, 0, 0);
-            txtFooterLog.Location = new Point(526, 2);
+            txtFooterLog.Font = new Font("Microsoft YaHei UI", 16F, FontStyle.Regular, GraphicsUnit.Point);
+            txtFooterLog.ForeColor = Color.FromArgb(15, 23, 42);
+            txtFooterLog.Location = new Point(766, 2);
             txtFooterLog.Margin = new Padding(6, 2, 4, 2);
             txtFooterLog.Multiline = true;
             txtFooterLog.Name = "txtFooterLog";
             txtFooterLog.ReadOnly = true;
             txtFooterLog.ScrollBars = ScrollBars.Vertical;
-            txtFooterLog.Size = new Size(1773, 42);
+            txtFooterLog.Size = new Size(1533, 78);
             txtFooterLog.TabIndex = 1;
             txtFooterLog.TabStop = false;
             // 

@@ -114,20 +114,12 @@ namespace ElectricalApp
             string resultCode = "";
             int result = 0;
             int.TryParse(txtPrintCount.Text, out int printCount);
-            if (printCount > 0)
+            if (printCount <= 0)
+                printCount = 1;
+            LogHelper.Log($"手动打印开始：名称={BarCodeData.Name}，当日记录数={dailySerial}，份数={printCount}。流水由打印服务按库中最大流水+1分配，不再在这里先加1。");
+            for (var i = 0; i < printCount; i++)
             {
-                for (var i = 0; i < printCount; i++)
-                {
-                    dailySerial++;
-                    var re = new PrintService().Print(dailySerial, BarCodeData, out resultCode);
-                    if (re)
-                        result++;
-                }
-            }
-            else
-            {
-                dailySerial++;
-                var re = new PrintService().Print(dailySerial, BarCodeData, out resultCode);
+                var re = new PrintService().Print(dailySerial, BarCodeData, out resultCode, "手动打印");
                 if (re)
                     result++;
             }

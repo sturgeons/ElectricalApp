@@ -5,6 +5,7 @@ using System.Configuration;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
@@ -110,6 +111,70 @@ namespace ElectricalApp
         }
 
         /// <summary>
+        /// 监听 0.0.0.0 时同时接受 IPv4 与 IPv6。指定了具体 IP 时只听该地址。
+        /// </summary>
+        TcpListener CreateListener(out bool dualStack)
+        {
+            dualStack = false;
+            if (!IPAddress.TryParse(_listenIp, out var ip))
+                ip = IPAddress.Any;
+
+            bool wantAll = ip.Equals(IPAddress.Any) || ip.Equals(IPAddress.IPv6Any);
+            if (!wantAll)
+                return new TcpListener(ip, _listenPort);
+
+            try
+            {
+                var listener = new TcpListener(IPAddress.IPv6Any, _listenPort);
+                listener.Server.DualMode = true;
+                dualStack = true;
+                return listener;
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Log($"IPv6 双栈监听失败，退回只听 IPv4 {_listenIp}:{_listenPort}。Node-RED 不要填 localhost，请填 127.0.0.1。{ex.Message}");
+                return new TcpListener(IPAddress.Any, _listenPort);
+            }
+        }
+
+        string DescribeListening(bool dualStack)
+        {
+            var lan = string.Join("、", LocalIPv4Addresses());
+            if (string.IsNullOrEmpty(lan))
+                lan = "未发现网卡 IPv4";
+
+            if (dualStack)
+                return $"TCP {_listenPort} 已打开（IPv4 0.0.0.0 和 IPv6 ::）。Node-RED 本机请连接 127.0.0.1 端口 {_listenPort}，不要填 localhost；其他电脑请连接 {lan}，并在 Windows 防火墙放行入站 TCP {_listenPort}。";
+
+            return $"TCP {_listenPort} 已打开，只监听 {_listenIp}。Node-RED 必须连接这个地址。本机网卡：{lan}。若连接超时，请放行防火墙入站 TCP {_listenPort}。";
+        }
+
+        static IEnumerable<string> LocalIPv4Addresses()
+        {
+            var ips = new List<string>();
+            try
+            {
+                foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != OperationalStatus.Up)
+                        continue;
+                    if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback)
+                        continue;
+                    foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                    {
+                        if (ua.Address.AddressFamily == AddressFamily.InterNetwork)
+                            ips.Add(ua.Address.ToString());
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Log($"读取本机 IPv4 失败：{ex.Message}");
+            }
+            return ips.Distinct();
+        }
+
+        /// <summary>
         /// 启动TCP监听服务
         /// </summary>
         public async Task StartListeningAsync()
@@ -123,9 +188,9 @@ namespace ElectricalApp
 
             try
             {
-                // 初始化监听器
-                IPAddress ipAddress = IPAddress.Parse(_listenIp);
-                _tcpListener = new TcpListener(ipAddress, _listenPort);
+                // 0.0.0.0 只绑 IPv4。Node-RED 填 localhost 会优先连 ::1，必须双栈监听。
+                bool dualStack = false;
+                _tcpListener = CreateListener(out dualStack);
                 _tcpListener.Start();
                 _isListening = true;
 
@@ -133,7 +198,7 @@ namespace ElectricalApp
                 _cts?.Dispose();
                 _cts = new CancellationTokenSource(); // 重置取消令牌
 
-
+                LogHelper.Log(DescribeListening(dualStack));
                 LogHelper.Log($"TCP监听服务已启动：{baseLog}");
 
                 // 异步循环监听客户端连接

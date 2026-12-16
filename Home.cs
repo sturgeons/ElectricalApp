@@ -37,6 +37,7 @@ namespace ElectricalApp
         {
             InitializeComponent();
             Instance = this;
+            HomeUiTheme.StyleFooter(panel9, tlpFooterSplit, panelPaginationHost, btnPrevPage, lblPageInfo, btnNextPage, txtFooterLog);
 
             _editPrintCode = new PrintCode();
 
@@ -778,56 +779,93 @@ namespace ElectricalApp
                 flowHostMainReadingCurr.Visible = product.IsMainReadingCurrEnabled;
                 pbMainReadingStatus.Visible = product.IsMainReadingCurrEnabled;
 
+                var currentFails = new List<string>();
                 var isCurrentOK = true;
                 if (product.IsDrvVanityCurrEnabled && currentRequest.driver_vanity_light >= 0)
                 {
                     bool ok = currentRequest.driver_vanity_light >= product.DrvVanityCurrLow && currentRequest.driver_vanity_light <= product.DrvVanityCurrUp;
-                    if (!ok) isCurrentOK = false;
+                    if (!ok)
+                    {
+                        isCurrentOK = false;
+                        currentFails.Add($"主驾化妆灯{currentRequest.driver_vanity_light}不在{product.DrvVanityCurrLow}-{product.DrvVanityCurrUp}");
+                    }
                     pbDrvVanityStatus.ImageLocation = ok ? greenPath : redPath;
                     if (ok) marqueeDrvVanityCurr.SetPass(); else marqueeDrvVanityCurr.SetFail();
                 }
+                else if (product.IsDrvVanityCurrEnabled)
+                    currentFails.Add($"主驾化妆灯未测到({currentRequest.driver_vanity_light})，未参与判定");
 
                 if (product.IsDrvReadingCurrEnabled && currentRequest.driver_reading_light >= 0)
                 {
                     bool ok = currentRequest.driver_reading_light >= product.DrvReadingCurrLow && currentRequest.driver_reading_light <= product.DrvReadingCurrUp;
-                    if (!ok) isCurrentOK = false;
+                    if (!ok)
+                    {
+                        isCurrentOK = false;
+                        currentFails.Add($"主驾阅读灯{currentRequest.driver_reading_light}不在{product.DrvReadingCurrLow}-{product.DrvReadingCurrUp}");
+                    }
                     pbDrvReadingStatus.ImageLocation = ok ? greenPath : redPath;
                     if (ok) marqueeDrvReadingCurr.SetPass(); else marqueeDrvReadingCurr.SetFail();
                 }
+                else if (product.IsDrvReadingCurrEnabled)
+                    currentFails.Add($"主驾阅读灯未测到({currentRequest.driver_reading_light})，未参与判定");
 
                 if (product.IsPassVanityCurrEnabled && currentRequest.passenger_vanity_light >= 0)
                 {
                     bool ok = currentRequest.passenger_vanity_light >= product.PassVanityCurrLow && currentRequest.passenger_vanity_light <= product.PassVanityCurrUp;
-                    if (!ok) isCurrentOK = false;
+                    if (!ok)
+                    {
+                        isCurrentOK = false;
+                        currentFails.Add($"副驾化妆灯{currentRequest.passenger_vanity_light}不在{product.PassVanityCurrLow}-{product.PassVanityCurrUp}");
+                    }
                     pbPassVanityStatus.ImageLocation = ok ? greenPath : redPath;
                     if (ok) marqueePassVanityCurr.SetPass(); else marqueePassVanityCurr.SetFail();
                 }
+                else if (product.IsPassVanityCurrEnabled)
+                    currentFails.Add($"副驾化妆灯未测到({currentRequest.passenger_vanity_light})，未参与判定");
 
                 if (product.IsPassReadingCurrEnabled && currentRequest.passenger_reading_light >= 0)
                 {
                     bool ok = currentRequest.passenger_reading_light >= product.PassReadingCurrLow && currentRequest.passenger_reading_light <= product.PassReadingCurrUp;
-                    if (!ok) isCurrentOK = false;
+                    if (!ok)
+                    {
+                        isCurrentOK = false;
+                        currentFails.Add($"副驾阅读灯{currentRequest.passenger_reading_light}不在{product.PassReadingCurrLow}-{product.PassReadingCurrUp}");
+                    }
                     pbPassReadingStatus.ImageLocation = ok ? greenPath : redPath;
                     if (ok) marqueePassReadingCurr.SetPass(); else marqueePassReadingCurr.SetFail();
                 }
+                else if (product.IsPassReadingCurrEnabled)
+                    currentFails.Add($"副驾阅读灯未测到({currentRequest.passenger_reading_light})，未参与判定");
 
                 if (product.IsMainReadingCurrEnabled && currentRequest.main_read_light >= 0)
                 {
                     bool ok = currentRequest.main_read_light >= product.MainReadingCurrLow && currentRequest.main_read_light <= product.MainReadingCurrUp;
-                    if (!ok) isCurrentOK = false;
+                    if (!ok)
+                    {
+                        isCurrentOK = false;
+                        currentFails.Add($"主阅读灯{currentRequest.main_read_light}不在{product.MainReadingCurrLow}-{product.MainReadingCurrUp}");
+                    }
                     pbMainReadingStatus.ImageLocation = ok ? greenPath : redPath;
                     if (ok) marqueeMainReadingCurr.SetPass(); else marqueeMainReadingCurr.SetFail();
                     txtMainReadingCurr.Text = currentRequest.main_read_light.ToString("0.00");
                 }
+                else if (product.IsMainReadingCurrEnabled)
+                    currentFails.Add($"主阅读灯未测到({currentRequest.main_read_light})，未参与判定");
 
                 if (product.IsUsbCurrEnabled && currentRequest.msg_payload_USB >= 0)
                 {
                     bool ok = currentRequest.msg_payload_USB >= product.UsbCurrLow && currentRequest.msg_payload_USB <= product.UsbCurrUp;
-                    if (!ok) isCurrentOK = false;
+                    if (!ok)
+                    {
+                        isCurrentOK = false;
+                        currentFails.Add($"USB{currentRequest.msg_payload_USB}不在{product.UsbCurrLow}-{product.UsbCurrUp}");
+                    }
                     pbUsbCurrStatus.ImageLocation = ok ? greenPath : redPath;
                     if (ok) marqueeUsbCurr.SetPass(); else marqueeUsbCurr.SetFail();
                     txtUsbCurr.Text = currentRequest.msg_payload_USB.ToString("0.00");
                 }
+                else if (product.IsUsbCurrEnabled)
+                    currentFails.Add($"USB未测到({currentRequest.msg_payload_USB})，未参与判定");
 
                 UpdateStatusLabel(radVanityOK, isCurrentOK);
 
@@ -842,11 +880,22 @@ namespace ElectricalApp
                 {
                     var date = DateTime.Now.Date;
                     int dailySerial = _printRecord.Count($" ParameterId={boxCode.ParameterId} and CreateTime>= '{date}' and CreateTime<='{date.AddDays(1)}' ");
-                    var printed = new PrintService().Print(dailySerial, boxCode, out resultCode);
-                    if (string.IsNullOrEmpty(resultCode))
-                        LogHelper.Log($"检测合格但条码未生成：流水基数={dailySerial}，条码名称={boxCode.Name}，请检查顶棚代号+空格+工厂代号合计7位、产品代号1位、模板及数据库。");
-                    else if (!printed)
-                        LogHelper.Log($"检测合格条码已生成({resultCode})但打印机未确认成功，请检查 PrinterIp/PrinterPort、网络与模板；详情见日志中 Print 记录。");
+                    new PrintService().Print(dailySerial, boxCode, out resultCode, "自动检测");
+                }
+                else
+                {
+                    var reason = new List<string>();
+                    if (!isCurrentOK)
+                        reason.Add(string.Join("；", currentFails.Where(s => !s.Contains("未参与判定"))));
+                    else if (currentFails.Count > 0)
+                        reason.Add(string.Join("；", currentFails));
+                    if (product.CameraStatus && cameral01IsSuccess != true)
+                        reason.Add("视觉1未通过");
+                    if (product.CameraStatus && cameral02IsSuccess != true)
+                        reason.Add("视觉2未通过");
+                    if (reason.Count == 0 || reason.All(string.IsNullOrWhiteSpace))
+                        reason = new List<string> { "判定未合格，但没有记录到具体超限项" };
+                    LogHelper.Log($"自动打印未执行：{string.Join("；", reason.Where(s => !string.IsNullOrWhiteSpace(s)))}。条码名称={boxCode.Name}。手动打印不看检测结果，所以手动仍可能出标。");
                 }
 
                 _testRecord.Insert(new TestRecordModel
